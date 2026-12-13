@@ -34,6 +34,17 @@
   font-weight: 600;
 }
 
+.event-detail__heading .event-detail__subtitle {
+  color: var(--ink);
+  font-size: clamp(1.125rem, 2.2vw, 1.5rem);
+  line-height: 1.3;
+}
+
+.event-detail__recap {
+  max-width: 62ch;
+  color: var(--muted);
+}
+
 .event-detail__photo {
   min-width: 0;
   margin: 0;
@@ -176,7 +187,15 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
   gap: 1rem 1.25rem;
-  margin: 0 0 1.25rem;
+  margin: 0;
+}
+
+.event-facts dl + :is(p, a) {
+  margin-top: 1.25rem;
+}
+
+.event-detail__layout--lecture .event-facts dl {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
 }
 
 .event-facts dt {
@@ -226,8 +245,118 @@
   font-size: 0.875rem;
 }
 
+.lecture-poster {
+  width: min(100%, 22rem);
+  justify-self: center;
+}
+
+.lecture-poster a {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--surface);
+  text-align: center;
+  text-decoration: none;
+}
+
+.lecture-poster img {
+  width: 100%;
+  height: auto;
+}
+
+.lecture-poster span {
+  display: grid;
+  min-height: 44px;
+  place-content: center;
+  padding: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.lecture-poster a:hover span {
+  text-decoration: underline;
+}
+
+.lecture-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1rem, 3vw, 1.75rem);
+}
+
+.lecture-details__panel {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.lecture-details__panel > p:not(.section-kicker),
+.lecture-details__list {
+  color: var(--muted);
+}
+
+.lecture-details__panel > p + p {
+  margin-top: 0.75rem;
+}
+
+.lecture-details__speaker {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(0.75rem, 2vw, 1.25rem);
+  margin-block: 0.75rem 1rem;
+}
+
+.lecture-details__speaker img {
+  width: clamp(4rem, 11vw, 6rem);
+  height: auto;
+  border-radius: 8px;
+}
+
+.lecture-details__speaker h2 {
+  margin-bottom: 0.35rem;
+}
+
+.lecture-details__speaker p {
+  color: var(--brass-soft);
+}
+
+.lecture-details__list {
+  display: grid;
+  gap: 0.5rem;
+  padding-inline-start: 1.35rem;
+}
+
+.lecture-details__list li::marker {
+  color: var(--brass);
+}
+
+.lecture-details__list [aria-current='step'] {
+  color: var(--ink);
+}
+
+.lecture-details__panel h3 {
+  margin-block: 1.5rem 0.75rem;
+}
+
+.event-detail__lecture-gallery > * {
+  max-width: 60rem;
+  margin-inline: auto;
+}
+
+@media (min-width: 48rem) {
+  .lecture-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (min-width: 60rem) {
   .event-detail__layout {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  }
+
+  .event-detail__layout--lecture {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 25rem);
   }
 }

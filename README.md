@@ -4,9 +4,9 @@ The official website of the Entrepreneurship Cell at IIT Palakkad. Students can 
 
 | Page | Path | What you’ll find |
 | --- | --- | --- |
-| Home | `/` | Animated Palakkad Gap artwork, featured programmes, and an introduction to E-Cell |
+| Home | `/` | Animated hero, event highlights, and an introduction to E-Cell |
 | About | `/about` | E-Cell’s mission at IIT Palakkad |
-| Events | `/events` | The 12 programmes, upcoming and past editions, and details for each activity |
+| Events | `/events` | Programme listings, upcoming events, and past recaps with photo galleries |
 | Team | `/team` | The leadership and core team directory |
 | Contact | `/contact` | A form for sending a message to the E-Cell team |
 
@@ -55,7 +55,8 @@ Each route has its own folder under `frontend/src/pages/`. Shared components are
 | To update | Start here |
 | --- | --- |
 | Home page copy and sections | [Home.jsx](frontend/src/pages/home/Home.jsx) |
-| Programme listings, features, images, and editions | [events.js](frontend/src/data/events.js) and [event images](frontend/src/assets/events/) |
+| Programme listings and scheduled editions | [events.js](frontend/src/data/events.js) |
+| Past event recaps, lecture details, and gallery photos | [eventArchive.js](frontend/src/data/eventArchive.js) and [event images](frontend/src/assets/events/) |
 | Events list and detail layout | [Events pages](frontend/src/pages/events/) |
 | Palette, typography, and hero motion | [index.css](frontend/src/index.css) and [hero components](frontend/src/components/hero/) |
 | Team names, roles, contacts, and photos | [teamData26.js](frontend/src/data/teamData26.js) and [team photos](frontend/src/assets/team/2026/). Match the image filename exactly, including case. |
@@ -66,7 +67,9 @@ Each route has its own folder under `frontend/src/pages/`. Shared components are
 
 In `events.js`, add an `editions` entry to the relevant programme once the details are confirmed. Give it a unique `slug` within that programme and set `startsAt` to a full date and time with an explicit offset such as `+05:30` for IST. Use `endsAt` for a multi-hour or multi-day event. A confirmed `registrationUrl` can be paired with a `registrationDeadline`. The site lists future and current editions under Upcoming and moves finished editions to Past. Add a `recap` to show an outcome on the detail page.
 
-To replace an event photo placeholder, update that programme’s `photo` record with the imported image and descriptive `alt` text. Keep `placeholder` as a fallback if the image fails to load. You can supply `srcSet` with the desired widths when multiple sizes are available.
+### Publish a past event recap
+
+Add an entry to `eventArchive.js` with a unique `slug`, a title, and a short description of what happened. Include dates and venue when confirmed. Store photos in `frontend/src/assets/events/<event-slug>/` and import them into the entry’s `gallery`, with descriptive `alt` text and a caption for each. The first photo is the card cover. For a lecture recap, use the existing `lecture` entry as a guide for the speaker profile, poster and session topics.
 
 ## Common commands
 

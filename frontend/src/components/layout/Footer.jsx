@@ -4,6 +4,8 @@ import instagram from '../../assets/icons/instagram.svg';
 import linkedin from '../../assets/icons/linkedin.svg';
 import x from '../../assets/icons/x.svg';
 import youtube from '../../assets/icons/youtube.svg';
+import { pastEvents } from '../../data/eventArchive.js';
+import { eventPath } from '../../data/events.js';
 import { campusAddress, contactEmail } from '../../pages/contact/contactDetails.js';
 import './Footer.css';
 
@@ -22,12 +24,9 @@ const exploreLinks = [
   { label: 'Contact', to: '/contact' },
 ];
 
-const flagshipLinks = [
-  { label: 'Start Tank', to: '/events/start-tank' },
-  { label: 'Technical Hackathon', to: '/events/technical-hackathon' },
-  { label: 'Startup Expo', to: '/events/startup-expo' },
-  { label: 'IdeaThon', to: '/events/ideathon' },
-  { label: 'All Programmes', to: '/events' },
+const eventLinks = [
+  ...pastEvents.map((event) => ({ label: event.title, to: eventPath(event) })),
+  { label: 'All events', to: '/events' },
 ];
 
 export default function Footer() {
@@ -52,7 +51,7 @@ export default function Footer() {
               <span>E-Cell IIT Palakkad</span>
             </Link>
             <p className="site-footer__summary">
-              Fostering student entrepreneurship at IIT Palakkad through SURGE, flagship pitch challenges, hackathons, and founder showcases.
+              Fostering student entrepreneurship at IIT Palakkad through SURGE, founder lectures, and hands-on challenges.
             </p>
             <ul className="site-footer__social" aria-label="Social media">
               {socialLinks.map(({ label, icon, url }) => (
@@ -74,10 +73,10 @@ export default function Footer() {
             </ul>
           </nav>
 
-          <nav aria-label="Flagship programmes">
-            <h2 className="site-footer__heading">Programmes</h2>
+          <nav aria-label="Event links">
+            <h2 className="site-footer__heading">Events</h2>
             <ul className="site-footer__links">
-              {flagshipLinks.map(({ label, to }) => (
+              {eventLinks.map(({ label, to }) => (
                 <li key={label}><Link to={to}>{label}</Link></li>
               ))}
             </ul>

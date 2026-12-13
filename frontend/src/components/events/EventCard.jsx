@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { editionLabels, eventPath, formatEventDate, getProgrammeGraphic } from '../../data/events.js';
+import { editionLabels, eventPath, formatEventDate, formatEventDay, getProgrammeGraphic } from '../../data/events.js';
 import PhotoFrame from '../shared/PhotoFrame.jsx';
 import './EventCard.css';
 
@@ -10,7 +10,9 @@ export default function EventCard({ programme, edition, heading = 'h3', index })
   const photo = edition?.photo ?? programme.photo;
   const title = edition?.title ?? programme.title;
   const context = edition?.venue || edition?.format || programme.format;
-  const linkText = edition ? 'View event' : 'Explore programme';
+  const event = edition ?? programme;
+  const linkText = event.status === 'past' ? 'View recap' : edition ? 'View event' : 'Explore programme';
+  const dateLabel = edition ? formatEventDate : formatEventDay;
   const graphicMeta = getProgrammeGraphic(programme, index, context);
 
   return (
@@ -33,10 +35,10 @@ export default function EventCard({ programme, edition, heading = 'h3', index })
         </div>
       )}
       <div className="programme-card__body">
-        {edition && (
+        {event.status && (
           <p className="programme-card__meta">
-            <time dateTime={edition.startsAt}>{formatEventDate(edition.startsAt)}</time>
-            <span>{editionLabels[edition.status]}</span>
+            {event.startsAt && <time dateTime={event.startsAt}>{dateLabel(event.startsAt)}</time>}
+            <span>{editionLabels[event.status]}</span>
           </p>
         )}
         <Heading className="programme-card__title">{title}</Heading>

@@ -26,7 +26,7 @@ export default function AllEvents() {
     <div className="container events-page">
       <header className="page-heading">
         <h1>Events and programmes</h1>
-        <p>Explore pitch competitions, hackathons, workshops and other E-Cell activities at IIT Palakkad.</p>
+        <p>Explore E-Cell programmes at IIT Palakkad and read recaps of our past events.</p>
       </header>
 
       <nav className="events-views" aria-label="Event views">

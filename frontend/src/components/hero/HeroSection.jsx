@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import campusCourtyard from '../../assets/campus_pics/4.jpg';
+import { pastEvents } from '../../data/eventArchive.js';
 import './HeroSection.css';
 
 const HeroWaveCanvas = lazy(() => import('./HeroWaveCanvas.jsx'));
@@ -13,8 +14,8 @@ function shouldEnableWebGL() {
 }
 
 const proofPoints = [
-  { value: '12 Programmes', label: 'Pitch, build & showcase tracks' },
-  { value: '48-Hr Sprints', label: 'Technical Hackathon & IdeaThon' },
+  { value: `${pastEvents.length} Event Recaps`, label: 'Lectures, strategy & ideation' },
+  { value: 'Technical Hackathon', label: '48 hours to build a prototype' },
   { value: 'SURGE Engine', label: 'Mentors, MVPs & investor access' },
 ];
 
@@ -100,7 +101,7 @@ export default function HeroSection() {
             <span>Build, pitch and</span>{' '}<span>meet founders.</span>
           </h1>
           <p className="home-hero__intro">
-            Explore IIT Palakkad’s hackathons, pitch competitions, workshops and startup showcases powered by SURGE.
+            Explore IIT Palakkad’s student entrepreneurship events, from founder lectures to hands-on challenges.
           </p>
           <div className="home-hero__actions">
             <Link className="button button--primary" to="/events">

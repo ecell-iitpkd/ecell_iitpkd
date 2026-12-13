@@ -1,9 +1,13 @@
 import { Link, useParams, useSearchParams } from 'react-router-dom';
+import EventGallery from '../../components/events/EventGallery.jsx';
+import { LectureDetails, LecturePoster } from '../../components/events/LectureDetails.jsx';
 import PhotoFrame from '../../components/shared/PhotoFrame.jsx';
 import {
   editionLabels,
   eventPath,
   formatEventDate,
+  formatEventDay,
+  formatEventTime,
   getProgrammeEditions,
   getProgrammeGraphic,
   programmes,
@@ -12,38 +16,56 @@ import './EventDetail.css';
 
 const detailImageSizes = '(min-width: 1376px) 615px, (min-width: 960px) 47vw, 90vw';
 
-function EventFacts({ programme, edition }) {
-  const format = edition.format ?? programme.format;
+function EventFacts({ event, format }) {
+  const { startsAt, endsAt, venue, eligibility, status, registrationDeadline, registrationOpen, registrationUrl } = event;
+  const sameDay = startsAt && endsAt && formatEventDay(startsAt) === formatEventDay(endsAt);
 
   return (
     <section className="event-facts" aria-labelledby="event-facts-heading">
       <h2 id="event-facts-heading">Event details</h2>
       <dl>
-        <div>
-          <dt>Starts</dt>
-          <dd><time dateTime={edition.startsAt}>{formatEventDate(edition.startsAt)}</time></dd>
-        </div>
-        {edition.endsAt && (
+        {sameDay ? (
+          <>
+            <div>
+              <dt>Date</dt>
+              <dd><time dateTime={startsAt}>{formatEventDay(startsAt)}</time></dd>
+            </div>
+            <div>
+              <dt>Time</dt>
+              <dd>
+                <time dateTime={startsAt}>{formatEventTime(startsAt)}</time>
+                {' – '}
+                <time dateTime={endsAt}>{formatEventTime(endsAt)}</time> IST
+              </dd>
+            </div>
+          </>
+        ) : startsAt && (
           <div>
-            <dt>Ends</dt>
-            <dd><time dateTime={edition.endsAt}>{formatEventDate(edition.endsAt)}</time></dd>
+            <dt>Starts</dt>
+            <dd><time dateTime={startsAt}>{formatEventDate(startsAt)}</time></dd>
           </div>
         )}
-        {edition.venue && <div><dt>Venue</dt><dd>{edition.venue}</dd></div>}
-        {edition.eligibility && <div><dt>Who can join</dt><dd>{edition.eligibility}</dd></div>}
+        {endsAt && !sameDay && (
+          <div>
+            <dt>Ends</dt>
+            <dd><time dateTime={endsAt}>{formatEventDate(endsAt)}</time></dd>
+          </div>
+        )}
+        {venue && <div><dt>Venue</dt><dd>{venue}</dd></div>}
+        {eligibility && <div><dt>Audience</dt><dd>{eligibility}</dd></div>}
         {format && <div><dt>Format</dt><dd>{format}</dd></div>}
-        {edition.registrationDeadline && (
+        {registrationDeadline && (
           <div>
             <dt>Registration deadline</dt>
-            <dd><time dateTime={edition.registrationDeadline}>{formatEventDate(edition.registrationDeadline)}</time></dd>
+            <dd><time dateTime={registrationDeadline}>{formatEventDate(registrationDeadline)}</time></dd>
           </div>
         )}
       </dl>
-      {edition.registrationOpen && (
-        <a className="button button--primary" href={edition.registrationUrl}>Register for this event</a>
+      {registrationOpen && (
+        <a className="button button--primary" href={registrationUrl}>Register for this event</a>
       )}
-      {!edition.registrationOpen && edition.status !== 'past' && (
-        <p>{edition.registrationUrl ? 'Registration is closed.' : 'Registration information has yet to be announced.'}</p>
+      {!registrationOpen && status && status !== 'past' && (
+        <p>{registrationUrl ? 'Registration is closed.' : 'Registration information has yet to be announced.'}</p>
       )}
     </section>
   );
@@ -69,10 +91,14 @@ export default function EventDetail() {
     );
   }
 
+  const event = edition ?? programme;
+  const title = edition?.title ?? programme.title;
+  const format = edition?.format ?? programme.format;
+  const { gallery, lecture, status } = event;
   const photo = edition?.photo ?? programme.photo;
   const programmeIndex = programmes.findIndex((item) => item.slug === programme.slug);
-  const graphicMeta = getProgrammeGraphic(programme, programmeIndex, edition?.format ?? programme.format);
-  const backPath = edition ? `/events?view=${edition.status === 'past' ? 'past' : 'upcoming'}` : '/events';
+  const graphicMeta = getProgrammeGraphic(programme, programmeIndex, format);
+  const backPath = status ? `/events?view=${status === 'past' ? 'past' : 'upcoming'}` : '/events';
   const sortedEditions = editions.sort((first, second) => {
     if (first.status === 'past' && second.status === 'past') return second.startTime - first.startTime;
     if (first.status === 'past') return 1;
@@ -84,16 +110,25 @@ export default function EventDetail() {
     <article className="container event-detail">
       <Link className="text-link event-detail__back" to={backPath}><span aria-hidden="true">←</span> Back to events</Link>
 
-      <div className="event-detail__layout">
+      <div className={lecture ? 'event-detail__layout event-detail__layout--lecture' : 'event-detail__layout'}>
         <div className="event-detail__body">
           <header className="page-heading event-detail__heading">
-            {edition && <p className="event-detail__status">{editionLabels[edition.status]}</p>}
-            <h1>{edition?.title ?? programme.title}</h1>
+            {lecture && <p className="event-detail__status">{lecture.seriesLabel}</p>}
+            {!lecture && status && (
+              <p className="event-detail__status">
+                {editionLabels[status]}{format && ` · ${format}`}
+              </p>
+            )}
+            <h1>{title}</h1>
+            {lecture && <p className="event-detail__subtitle">{lecture.subtitle}</p>}
             <p>{edition?.description ?? programme.description}</p>
           </header>
 
-          {edition && <EventFacts programme={programme} edition={edition} />}
-          {!edition && (
+          {!edition && event.recap && <p className="event-detail__recap">{event.recap}</p>}
+          {(edition || event.startsAt || event.venue || event.eligibility) && (
+            <EventFacts event={event} format={lecture ? undefined : format} />
+          )}
+          {!status && (
             <div className="event-detail__availability">
               {programme.format && <p className="event-detail__format">{programme.format}</p>}
               {editions.length === 0 && (
@@ -118,7 +153,11 @@ export default function EventDetail() {
           )}
         </div>
 
-        {photo?.src ? (
+        {lecture ? (
+          <LecturePoster poster={lecture.poster} title={title} />
+        ) : gallery?.length ? (
+          <EventGallery key={eventPath(programme, edition)} photos={gallery} />
+        ) : photo?.src ? (
           <figure className="event-detail__photo">
             <PhotoFrame
               src={photo.src}
@@ -146,6 +185,16 @@ export default function EventDetail() {
           </div>
         )}
       </div>
+
+      {lecture && (
+        <>
+          <LectureDetails {...lecture} />
+          <section className="event-detail__more event-detail__lecture-gallery" aria-labelledby="lecture-gallery-heading">
+            <h2 id="lecture-gallery-heading">Event photos</h2>
+            <EventGallery key={eventPath(programme, edition)} photos={gallery} ratio="16 / 10" loading="lazy" />
+          </section>
+        </>
+      )}
 
       {!edition && sortedEditions.length > 0 && (
         <section className="event-detail__more" aria-labelledby="editions-heading">

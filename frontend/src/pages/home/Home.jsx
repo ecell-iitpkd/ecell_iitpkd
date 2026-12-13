@@ -4,12 +4,11 @@ import HeroSection from '../../components/hero/HeroSection.jsx';
 import useReveal from '../../components/shared/useReveal.js';
 import UserCard from '../../components/team/UserCard.jsx';
 import { leadership } from '../../components/team/teamGroups.js';
+import { pastEvents } from '../../data/eventArchive.js';
 import {
   eventPath,
-  featuredProgrammes,
   formatEventDate,
   getEventEditions,
-  programmes,
 } from '../../data/events.js';
 import About from '../about/About.jsx';
 import './Home.css';
@@ -17,7 +16,7 @@ import './Home.css';
 function Home() {
   const upcomingEditions = getEventEditions().upcoming;
   const nextEdition = upcomingEditions[0];
-  const featured = featuredProgrammes
+  const featured = pastEvents
     .filter(programme => programme.slug !== nextEdition?.programme.slug)
     .map(programme => ({ programme }));
   if (nextEdition) featured.unshift(nextEdition);
@@ -56,10 +55,10 @@ function Home() {
           <div className="section-heading">
             <div>
               <p className="section-kicker">Events &amp; Programmes</p>
-              <h2 id="home-events-heading">Flagship founder tracks</h2>
+              <h2 id="home-events-heading">Highlights from our events</h2>
             </div>
             <Link className="text-link" to="/events">
-              View all {programmes.length} programmes <span aria-hidden="true">→</span>
+              Browse all events <span aria-hidden="true">→</span>
             </Link>
           </div>
           <div className="home-events__grid">

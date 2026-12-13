@@ -2,20 +2,10 @@ import businessPlanImage from '../assets/events/business-plan-expo-640.webp';
 import businessPlanLarge from '../assets/events/business-plan-expo-1280.webp';
 import hackathonImage from '../assets/events/hackathon-640.webp';
 import hackathonLarge from '../assets/events/hackathon-1280.webp';
+import { pastEvents } from './eventArchive.js';
 
 export const programmes = [
-  {
-    slug: 'start-tank',
-    title: 'Start Tank',
-    description: 'Present a startup idea to a live audience. Audience members use virtual currency to back their favourite pitches, and the idea with the most audience investment wins a prize.',
-    photo: { placeholder: 'Student team pitching on stage with the audience or jury visible' },
-  },
-  {
-    slug: 'startup-expo',
-    title: 'Startup Expo',
-    description: 'Startups showcase their innovations and meet potential investors and customers. The expo brings together teams from across India, including startups supported by other IIT E-Cells.',
-    photo: { placeholder: 'Founder demonstrating a product at a Startup Expo booth' },
-  },
+  ...pastEvents,
   {
     slug: 'technical-hackathon',
     title: 'Technical Hackathon',
@@ -29,19 +19,6 @@ export const programmes = [
     },
   },
   {
-    slug: 'ideathon',
-    title: 'IdeaThon',
-    format: '24-hour challenge',
-    description: 'Turn a problem statement into a product plan and a strategy for keeping it viable in the market. Teams simulate running a startup and make business decisions as the challenge unfolds.',
-    photo: { placeholder: 'Team sketching or presenting its idea during IdeaThon' },
-  },
-  {
-    slug: 'techxpo',
-    title: 'TechXpo',
-    description: 'Students from different colleges exhibit technical projects and demonstrate what they built to visitors.',
-    photo: { placeholder: 'Students demonstrating a technical project at their booth' },
-  },
-  {
     slug: 'business-plan-competition',
     title: 'Business Plan Competition',
     description: 'Develop a detailed business plan and pitch it to a jury.',
@@ -52,61 +29,11 @@ export const programmes = [
       placeholder: 'A team presenting its business plan to the jury',
     },
   },
-  {
-    slug: 'product-launch-challenge',
-    title: 'Product Launch Challenge',
-    description: 'Build a plan to launch a product. Teams work through branding, marketing and sales strategies.',
-    photo: { placeholder: 'A team demonstrating its product or presenting its launch pitch' },
-  },
-  {
-    slug: 'networking-dinners-and-industry-meetups',
-    title: 'Networking Dinners & Industry Meetups',
-    description: 'Invite-only networking sessions for selected participants, mentors and investors.',
-    photo: { placeholder: 'Students, founders and mentors in conversation at a meetup' },
-  },
-  {
-    slug: 'technical-and-entrepreneurial-workshops',
-    title: 'Technical and Entrepreneurial Workshops',
-    description: 'Build practical skills in technology, product design, digital marketing and financial modelling.',
-    photo: { placeholder: 'A facilitator guiding students through hands-on work' },
-  },
-  {
-    slug: 'mun',
-    title: 'MUN',
-    description: 'A nationwide Model United Nations event centred on entrepreneurship and the challenges involved in putting ideas into practice.',
-    photo: { placeholder: 'Student delegates in a moderated committee session' },
-  },
-  {
-    slug: 'live-trading-simulation',
-    title: 'Live Trading Simulation',
-    description: 'An interactive session where students learn how financial markets work through simulated trading.',
-    photo: { placeholder: 'Participants reviewing a simulated market or discussing a trade' },
-  },
-  {
-    slug: 'investment-game',
-    title: 'Investment Game',
-    description: 'Take on the role of an investor or entrepreneur and negotiate deals using real-time data in a simulation.',
-    photo: { placeholder: 'Student teams discussing investment decisions around a table' },
-  },
 ];
 
-export const featuredProgrammes = ['start-tank', 'technical-hackathon', 'startup-expo'].map(
-  (slug) => programmes.find((programme) => programme.slug === slug),
-);
-
 const programmeGraphics = {
-  'start-tank': { kicker: 'Flagship Pitch', tag: 'Audience-backed pitch' },
-  'startup-expo': { kicker: 'Venture Showcase', tag: 'Investor & founder expo' },
   'technical-hackathon': { kicker: 'Build Sprint', tag: '48-hour prototype challenge' },
-  ideathon: { kicker: '24-Hour Sprint', tag: 'Strategy & product plan' },
-  techxpo: { kicker: 'Project Exhibition', tag: 'Inter-college demos' },
   'business-plan-competition': { kicker: 'Venture Pitch', tag: 'Jury-evaluated plan' },
-  'product-launch-challenge': { kicker: 'Go-To-Market', tag: 'Branding & launch strategy' },
-  'networking-dinners-and-industry-meetups': { kicker: 'Invite-Only', tag: 'Founders & mentors' },
-  'technical-and-entrepreneurial-workshops': { kicker: 'Skill Lab', tag: 'Hands-on sessions' },
-  mun: { kicker: 'Policy & Debate', tag: 'Entrepreneurship committee' },
-  'live-trading-simulation': { kicker: 'Market Sim', tag: 'Real-time trading desk' },
-  'investment-game': { kicker: 'Deal Room', tag: 'Investor simulation' },
 };
 
 export function getProgrammeGraphic(programme, index, fallbackContext) {
@@ -134,6 +61,24 @@ const dateTimeFormatter = new Intl.DateTimeFormat('en-IN', {
   dateStyle: 'medium',
   timeStyle: 'short',
 });
+
+const dateFormatter = new Intl.DateTimeFormat('en-IN', {
+  timeZone: 'Asia/Kolkata',
+  dateStyle: 'medium',
+});
+
+const timeFormatter = new Intl.DateTimeFormat('en-IN', {
+  timeZone: 'Asia/Kolkata',
+  timeStyle: 'short',
+});
+
+export function formatEventDay(date) {
+  return dateFormatter.format(new Date(date));
+}
+
+export function formatEventTime(date) {
+  return timeFormatter.format(new Date(date));
+}
 
 export function formatEventDate(date) {
   return `${dateTimeFormatter.format(new Date(date))} IST`;
@@ -185,12 +130,17 @@ export function getEventEditions(now = Date.now()) {
   const entries = programmes.flatMap((programme) => getProgrammeEditions(programme, now).map(
     (edition) => ({ programme, edition }),
   ));
+  const past = [
+    ...entries.filter(({ edition }) => edition.status === 'past'),
+    ...pastEvents.map((programme) => ({ programme })),
+  ];
+  const chronologicalStart = ({ programme, edition }) =>
+    edition?.startTime ?? (Date.parse(programme.startsAt) || 0);
 
   return {
     upcoming: entries.filter(({ edition }) => edition.status !== 'past')
       .sort((first, second) => first.edition.startTime - second.edition.startTime),
-    past: entries.filter(({ edition }) => edition.status === 'past')
-      .sort((first, second) => second.edition.startTime - first.edition.startTime),
+    past: past.sort((first, second) => chronologicalStart(second) - chronologicalStart(first)),
   };
 }
 
