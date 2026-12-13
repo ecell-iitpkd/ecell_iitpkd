@@ -1,19 +1,24 @@
 services:
   - type: web
     name: ecell-backend
-    env: node
+    runtime: node
     plan: free
     rootDir: Backend
-    buildCommand: npm install
+    buildCommand: npm ci
     startCommand: npm start
+    healthCheckPath: /health
     envVars:
       - key: NODE_ENV
         value: production
-      - key: PORT
-        value: 10000
-      - key: EMAIL_USER
+      - key: NODE_VERSION
+        value: "24.x"
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      - key: RESEND_API_KEY
         sync: false
-      - key: EMAIL_PASS
+      - key: CONTACT_FROM
+        sync: false
+      - key: CONTACT_TO
         sync: false
       - key: FRONTEND_URL
-        value: https://your-vercel-app.vercel.app
+        sync: false

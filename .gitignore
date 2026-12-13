@@ -9,10 +9,8 @@ build/
 
 # Environment files
 .env
-.env.local
-.env.*.local
-frontend/.env
-Backend/.env
+.env.*
+!.env.example
 
 # Logs
 logs/
@@ -38,6 +36,10 @@ coverage/
 
 # Misc
 *.pem
+*.key
+*.p12
+*.pfx
+.vercel/
 .cache/
 
 # Kilo / Kilocode

@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import axios from 'axios';
 import { campusAddress, contactEmail } from './contactDetails.js';
 import './Contacts.css';
 
-const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '');
+const API_URL = (import.meta.env.VITE_API_URL?.trim() || (import.meta.env.DEV ? 'http://localhost:3000' : ''))
+    .replace(/\/+$/, '');
 const SEND_ERROR = 'We couldn’t send your message. Please try again or email us directly.';
+const FORM_ERRORS = [400, 413, 429];
 
 function Contacts() {
     const [status, setStatus] = useState(null);
@@ -18,22 +19,28 @@ function Contacts() {
 
     async function sendMessage(values) {
         setStatus(null);
+        if (!API_URL) {
+            setStatus({ type: 'error', message: SEND_ERROR });
+            return;
+        }
         try {
-            const { data } = await axios.post(`${API_URL}/submit`, values);
-            if (data?.success === true) {
+            const response = await fetch(`${API_URL}/submit`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(values),
+            });
+            const data = await response.json();
+            if (response.ok && data?.success === true) {
                 reset();
                 setStatus({ type: 'success', message: 'Your message was sent.' });
             } else {
-                setStatus({ type: 'error', message: SEND_ERROR });
+                const message = FORM_ERRORS.includes(response.status) && typeof data?.message === 'string'
+                    ? data.message
+                    : SEND_ERROR;
+                setStatus({ type: 'error', message });
             }
-        } catch (error) {
-            const validationMessage = error.response?.status === 400 && error.response.data?.message;
-            setStatus({
-                type: 'error',
-                message: typeof validationMessage === 'string' && validationMessage.trim()
-                    ? validationMessage
-                    : SEND_ERROR,
-            });
+        } catch {
+            setStatus({ type: 'error', message: SEND_ERROR });
         }
     }
 
@@ -60,6 +67,7 @@ function Contacts() {
                                 id="contact-name"
                                 type="text"
                                 autoComplete="name"
+                                maxLength={100}
                                 aria-invalid={Boolean(errors.name)}
                                 aria-describedby={errors.name ? 'contact-name-error' : undefined}
                                 required
@@ -77,11 +85,12 @@ function Contacts() {
                                 id="contact-email"
                                 type="email"
                                 autoComplete="email"
+                                maxLength={254}
                                 aria-invalid={Boolean(errors.email)}
                                 aria-describedby={errors.email ? 'contact-email-error contact-email-hint' : 'contact-email-hint'}
                                 readOnly={isSubmitting}
                                 {...register('email', {
-                                    validate: (email) => !email.trim() || /^[^\s@]+@[^\s@]+$/.test(email.trim()) || 'Enter a valid email address.',
+                                    validate: (email) => !email.trim() || /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(email.trim()) || 'Enter a valid email address.',
                                 })}
                             />
                             {errors.email && <p id="contact-email-error" className="contact-form__error">{errors.email.message}</p>}
@@ -93,6 +102,7 @@ function Contacts() {
                             <input
                                 id="contact-subject"
                                 type="text"
+                                maxLength={150}
                                 readOnly={isSubmitting}
                                 {...register('subject')}
                             />
@@ -103,6 +113,7 @@ function Contacts() {
                             <textarea
                                 id="message"
                                 rows={5}
+                                maxLength={3000}
                                 aria-invalid={Boolean(errors.message)}
                                 aria-describedby={errors.message ? 'contact-message-error' : undefined}
                                 required
