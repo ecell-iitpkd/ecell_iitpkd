@@ -49,7 +49,7 @@ export default function EventGallery({ photos, ratio = '4 / 3', loading = 'eager
                   aria-label={`Show photo ${index + 1}`}
                   aria-current={index === activeIndex ? 'true' : undefined}
                 >
-                  <img src={photo.src} alt="" width="56" height="44" loading="lazy" decoding="async" />
+                  <img src={photo.src} alt="" width="56" height="44" decoding="async" />
                 </button>
               </li>
             ))}
