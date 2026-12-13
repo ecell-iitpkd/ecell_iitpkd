@@ -1,0 +1,114 @@
+.about {
+  scroll-margin-top: calc(var(--header-height) + 0.75rem);
+  padding-block: var(--section-space);
+  border-top: 1px solid var(--rule);
+  background: var(--canvas);
+}
+
+.about:focus { outline: none; }
+
+.about--page {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.about__page-heading {
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: clamp(2rem, 5vw, 3.5rem);
+}
+
+.about__page-heading .section-kicker {
+  margin-bottom: 0;
+}
+
+.about__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4.5vw, 4rem);
+}
+
+.about__intro {
+  display: grid;
+  justify-items: start;
+  gap: 0.9rem;
+}
+
+.about__intro > p:not(.section-kicker),
+.about__vision p {
+  max-width: 56ch;
+  color: var(--muted);
+  font-size: clamp(0.975rem, 1.4vw, 1.0625rem);
+  line-height: 1.6;
+}
+
+.about__intro strong { color: var(--ink); }
+
+.about__bento {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.875rem;
+  width: 100%;
+  margin: 0.5rem 0 0.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.about__bento li {
+  padding: 1.125rem;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--surface);
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.about__bento li:hover {
+  border-color: rgba(201, 164, 92, 0.35);
+  background: #11192d;
+}
+
+.about__bento h3 {
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.about__bento p {
+  margin-top: 0.25rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.about__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  margin-top: 0.55rem;
+}
+
+.about__vision {
+  margin-top: var(--section-space);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  align-items: start;
+  gap: clamp(1rem, 3vw, 2.5rem);
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border: 1px solid var(--rule);
+  border-inline-start: 3px solid var(--brass);
+  border-radius: 0 12px 12px 0;
+  background: var(--surface);
+}
+
+@media (max-width: 56rem) {
+  .about__layout,
+  .about__vision {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 30rem) {
+  .about__bento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

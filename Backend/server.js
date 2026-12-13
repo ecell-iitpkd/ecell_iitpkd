@@ -17,8 +17,13 @@ app.get('/health', (req, res) => {
 });
 
 app.post('/submit', async (req, res) => {
-  const { name, email, subject, message } = req.body;
-  console.log('Received:', { name, email, subject, message });
+  const { name, email = '', subject = '', message } = req.body ?? {};
+  if (typeof name !== 'string' || name.trim().length < 2 ||
+      typeof message !== 'string' || message.trim().length < 5 ||
+      typeof email !== 'string' || (email.trim() && !/^[^\s@]+@[^\s@]+$/.test(email.trim())) ||
+      typeof subject !== 'string' || /[\r\n]/.test(subject)) {
+    return res.status(400).json({ success: false, message: 'Please check the form fields and try again.' });
+  }
 
   try {
     const transporter = nodemailer.createTransport({
@@ -32,16 +37,15 @@ app.post('/submit', async (req, res) => {
     const mailOptions = {
       from: process.env.EMAIL_USER,
       to: process.env.EMAIL_USER,
-      subject: subject,
-      text: message,
-      replyTo: email
+      subject: subject.trim() || 'E-Cell website enquiry',
+      text: `Name: ${name.trim()}\n\n${message.trim()}`,
+      replyTo: email.trim() || undefined
     };
 
     await transporter.sendMail(mailOptions);
-    console.log("Email sent");
     res.json({ success: true, message: 'Email sent successfully' });
   } catch (error) {
-    console.error("Error occurred:", error);
+    console.error('Contact email delivery failed:', error.code ?? 'unknown error');
     res.status(500).json({ success: false, message: 'Failed to send email' });
   }
 });
