@@ -1,99 +1,69 @@
 # E-Cell IIT Palakkad
 
-The official website of the Entrepreneurship Cell at IIT Palakkad. Students can explore E-Cell programmes, meet the team and get in touch.
+The Entrepreneurship Cell website at IIT Palakkad. It hosts programme listings, event recaps, the team directory, and a contact form. The site uses React and Vite. An Express API delivers contact messages.
 
-| Page | Path | What you’ll find |
-| --- | --- | --- |
-| Home | `/` | Animated hero, event highlights, and an introduction to E-Cell |
-| About | `/about` | E-Cell’s mission at IIT Palakkad |
-| Events | `/events` | Programme listings, upcoming events, and past recaps with photo galleries |
-| Team | `/team` | The leadership and core team directory |
-| Contact | `/contact` | A form for sending a message to the E-Cell team |
+## Get started
 
-Old bookmarks such as `/#/allevents` and `/#/#about` open the corresponding clean URL.
+Install [Git](https://git-scm.com/downloads) and [Node.js 24 LTS](https://nodejs.org/en/download), which includes npm.
 
-## Run locally
-
-Use Node.js 22 or newer and npm. Install dependencies and start the development servers from the repository root.
+To contribute, fork the [official repository](https://github.com/ecell-iitpkd/ecell_iitpkd) on GitHub. Replace `YOUR-USERNAME` with your GitHub username and run:
 
 ```bash
+git clone https://github.com/YOUR-USERNAME/ecell_iitpkd.git
+cd ecell_iitpkd
+git remote add upstream https://github.com/ecell-iitpkd/ecell_iitpkd.git
+git switch -c feature/your-change
 npm run install:all
 npm run dev
 ```
 
-By default, Vite serves the [site](http://localhost:5173) on port `5173` and Express uses port `3000`. Open the API’s [health endpoint](http://localhost:3000/health) to check that Express is running. It should return JSON with `status` set to `ok`.
+For a local copy without a fork, clone `https://github.com/ecell-iitpkd/ecell_iitpkd.git` and skip the `git remote add upstream` command.
 
-For page and styling changes, you can run `npm run dev:frontend` by itself. Email delivery requires the setup below.
+Open the [website](http://localhost:5173) and check the [API health endpoint](http://localhost:3000/health). The pages work without email credentials. Run `npm run dev:frontend` to work on the site by itself.
 
-## Configure the contact form
+## Set up the contact form
 
-To test delivery locally, create `Backend/.env` with a Gmail address and its app password. The backend sends messages to the inbox configured in `EMAIL_USER`.
+1. Copy [Backend/.env.example](Backend/.env.example) to `Backend/.env`. Keep `FRONTEND_URL=http://localhost:5173` for the default development server.
+2. For Resend, set `RESEND_API_KEY` to a sending key, `CONTACT_FROM` to an address on your verified sending domain, and `CONTACT_TO` to the inbox that should receive form messages. See [Resend’s sending guide](https://resend.com/docs/send-with-nodejs).
+3. For Gmail SMTP, leave the Resend values blank and set `EMAIL_USER` and `EMAIL_PASS` to the Gmail inbox and its [app password](https://support.google.com/accounts/answer/185833).
+4. Restart the API after changing `Backend/.env`. If the API uses a different port, copy [frontend/.env.example](frontend/.env.example) to `frontend/.env`, update `VITE_API_URL`, and restart Vite.
 
-```dotenv
-EMAIL_USER=your-test-inbox@gmail.com
-EMAIL_PASS=your-gmail-app-password
-```
+Keep mail credentials in `Backend/.env` locally and in the backend host’s environment in production. Vite includes `VITE_*` values in the browser bundle, so use that prefix only for public settings.
 
-The local frontend and backend already use the addresses below. Add overrides when you change ports or connect to a deployed service. Restart the dev servers after changing a local `.env` file. See the [environment template](.env.example) for the full set of example values.
+## Make a change
 
-| Variable | Local file | Default or purpose |
-| --- | --- | --- |
-| `VITE_API_URL` | `frontend/.env` | `http://localhost:3000`. Use the API base URL, without `/submit`. |
-| `FRONTEND_URL` | `Backend/.env` | `http://localhost:5173`. Use the exact origin shown in the browser, including its scheme and port. |
-| `PORT` | `Backend/.env` | `3000`. The port Express listens on. |
-| `EMAIL_USER` | `Backend/.env` | Gmail inbox used to send and receive contact messages. |
-| `EMAIL_PASS` | `Backend/.env` | Gmail app password. Store it in the backend environment or the hosting service’s secret settings. |
-
-The contact page sends a JSON request to `POST /submit`. It requires a name and message. An email address is optional and lets the team reply directly. If you can load `/health` but can’t submit the form, check the browser’s network response and the backend terminal. An origin error usually means `FRONTEND_URL` differs from the site URL. A `500` response from `/submit` indicates that email delivery failed.
-
-## Where to make changes
-
-The [frontend](frontend/) uses React 19, Vite, React Router, and CSS. The homepage uses original linework and a short CSS animation. The [Express server](Backend/server.js) handles health checks and sends contact emails through Nodemailer.
-
-Each route has its own folder under `frontend/src/pages/`. Shared components are grouped under `frontend/src/components/`. Images and icons are grouped by purpose in [frontend/src/assets](frontend/src/assets/).
-
-| To update | Start here |
+| What to edit | Location |
 | --- | --- |
-| Home page copy and sections | [Home.jsx](frontend/src/pages/home/Home.jsx) |
+| Page layout and copy | [frontend/src/pages](frontend/src/pages/) |
 | Programme listings and scheduled editions | [events.js](frontend/src/data/events.js) |
-| Past event recaps, lecture details, and gallery photos | [eventArchive.js](frontend/src/data/eventArchive.js) and [event images](frontend/src/assets/events/) |
-| Events list and detail layout | [Events pages](frontend/src/pages/events/) |
-| Palette, typography, and hero motion | [index.css](frontend/src/index.css) and [hero components](frontend/src/components/hero/) |
-| Team names, roles, contacts, and photos | [teamData26.js](frontend/src/data/teamData26.js) and [team photos](frontend/src/assets/team/2026/). Match the image filename exactly, including case. |
-| Navigation, routes, and footer links | [Navbar.jsx](frontend/src/components/layout/Navbar.jsx), [App.jsx](frontend/src/App.jsx), and [Footer.jsx](frontend/src/components/layout/Footer.jsx) |
-| Contact form or email delivery | [Contacts.jsx](frontend/src/pages/contact/Contacts.jsx) and [server.js](Backend/server.js) |
+| Past event recaps and galleries | [eventArchive.js](frontend/src/data/eventArchive.js) and [event images](frontend/src/assets/events/) |
+| Team roster | [teamData26.js](frontend/src/data/teamData26.js) |
+| Contact API and email delivery | [Backend](Backend/) |
 
-### Publish an event edition
+Before opening a pull request, run `npm run lint` and `npm run build`, then review `git status` and `git diff`. Stage the files for your change and commit them. Push your branch with `git push -u origin feature/your-change` and open a pull request against the official repository’s `main` branch. To update your local `main` from upstream, run `git switch main`, `git fetch upstream`, then `git merge --ff-only upstream/main`. [GitHub’s guide to pull requests from forks](https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/creating-a-pull-request-from-a-fork)
 
-In `events.js`, add an `editions` entry to the relevant programme once the details are confirmed. Give it a unique `slug` within that programme and set `startsAt` to a full date and time with an explicit offset such as `+05:30` for IST. Use `endsAt` for a multi-hour or multi-day event. A confirmed `registrationUrl` can be paired with a `registrationDeadline`. The site lists future and current editions under Upcoming and moves finished editions to Past. Add a `recap` to show an outcome on the detail page.
+## Deploy
 
-### Publish a past event recap
+### API on Render
 
-Add an entry to `eventArchive.js` with a unique `slug`, a title, and a short description of what happened. Include dates and venue when confirmed. Store photos in `frontend/src/assets/events/<event-slug>/` and import them into the entry’s `gallery`, with descriptive `alt` text and a caption for each. The first photo is the card cover. For a lecture recap, use the existing `lecture` entry as a guide for the speaker profile, poster and session topics.
+Create a **Blueprint** from the GitHub repository to use [render.yaml](render.yaml). For manual setup, create a Node web service with the settings below.
 
-## Common commands
-
-Run these from the repository root.
-
-| Command | What it does |
+| Setting | Value |
 | --- | --- |
-| `npm run install:all` | Installs dependencies for the root, frontend, and backend |
-| `npm run dev` | Starts both development servers |
-| `npm run dev:frontend` | Starts Vite only |
-| `npm run dev:backend` | Starts Express in watch mode |
-| `npm run lint` | Checks the frontend with ESLint |
-| `npm run build` | Builds the production frontend into `frontend/dist/` |
-| `npm run start:frontend` | Previews the built frontend locally after `npm run build` |
+| Root directory | `Backend` |
+| Build command | `npm ci` |
+| Start command | `npm start` |
+| Health check path | `/health` |
+| Environment | `NODE_ENV=production`, `NODE_VERSION=24.x`, `TRUST_PROXY_HOPS=1` |
 
-## Deployment
+Add `RESEND_API_KEY`, `CONTACT_FROM`, and `CONTACT_TO` in Render. Set `FRONTEND_URL` to the production Vercel origin, such as `https://your-project.vercel.app`. If the domain is assigned later, update this value after the frontend deploy. The contact form accepts requests from that one origin. Render’s free web services require an HTTPS email provider such as Resend. Gmail SMTP requires a paid Render instance with outbound SMTP enabled. [Render web services](https://render.com/docs/web-services) · [Render SMTP rules](https://render.com/articles/can-i-send-email-over-smtp-from-render)
 
-| Service | Project directory | Configuration |
-| --- | --- | --- |
-| Vercel | `frontend` | Set `VITE_API_URL` to the Render service URL. [The frontend Vercel config](frontend/vercel.json) serves the app for direct page links. |
-| Render | `Backend` | Set `FRONTEND_URL` to the public site origin and configure the Gmail credentials. Render starts Express with `npm start`. |
+### Site on Vercel
 
-After deployment, check `/health` on the Render service and submit a test message through the public contact page. Follow the [deployment guide](DEPLOYMENT.md) for the setup steps.
+Import the same repository. Use **frontend** as the root directory, **Vite** as the preset, Node.js **24.x**, `npm run build` as the build command, and `dist` as the output directory. Set `VITE_API_URL` to the public HTTPS URL of the Render service, with no `/submit` suffix. Redeploy the frontend after changing this value. [Vite on Vercel](https://vercel.com/docs/frameworks/frontend/vite) · [Vercel environment variables](https://vercel.com/docs/environment-variables)
 
-## License
+### Verify the deployment
 
-MIT
+- Open the Render service’s `/health` endpoint and check that it returns `"status": "ok"`.
+- Open and refresh a direct link such as `/events/problem-discovery-and-market-need`.
+- Send one test message from the production `/contact` page and confirm it reached the configured inbox. If the browser rejects the request, check that `FRONTEND_URL` matches the public site’s scheme and hostname. If the API returns a delivery error, check the Render and mail provider logs.

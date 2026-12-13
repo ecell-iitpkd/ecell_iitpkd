@@ -13,13 +13,13 @@
     "start": "npm run start --prefix Backend",
     "start:frontend": "npm run preview --prefix frontend",
     "start:backend": "npm run start --prefix Backend",
-    "install:all": "npm install && npm install --prefix frontend && npm install --prefix Backend",
+    "install:all": "npm ci && npm ci --prefix frontend && npm ci --prefix Backend",
     "lint": "npm run lint --prefix frontend"
   },
   "devDependencies": {
     "concurrently": "^8.2.2"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=24"
   }
 }
